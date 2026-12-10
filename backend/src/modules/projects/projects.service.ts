@@ -757,6 +757,156 @@ export async function getProjectJoinRequests(
   }));
 }
 
+// =============================================================================
+// PROJECT BOOKMARKS (Saved Projects)
+// =============================================================================
+
+export async function toggleBookmark(userId: string, projectId: string): Promise<{ bookmarked: boolean }> {
+  const proj = await queryOne<{ id: string }>(`SELECT id FROM projects WHERE id = $1`, [projectId]);
+  if (!proj) throw createError('Project not found', 404, 'NOT_FOUND');
+
+  const existing = await queryOne<{ user_id: string }>(
+    `SELECT user_id FROM project_bookmarks WHERE user_id = $1 AND project_id = $2`,
+    [userId, projectId]
+  );
+
+  if (existing) {
+    await query(`DELETE FROM project_bookmarks WHERE user_id = $1 AND project_id = $2`, [userId, projectId]);
+    return { bookmarked: false };
+  } else {
+    await query(
+      `INSERT INTO project_bookmarks (user_id, project_id) VALUES ($1, $2) ON CONFLICT DO NOTHING`,
+      [userId, projectId]
+    );
+    return { bookmarked: true };
+  }
+}
+
+export async function getBookmarkStatus(userId: string, projectId: string): Promise<boolean> {
+  const row = await queryOne<{ user_id: string }>(
+    `SELECT user_id FROM project_bookmarks WHERE user_id = $1 AND project_id = $2`,
+    [userId, projectId]
+  );
+  return !!row;
+}
+
+export async function getSavedProjects(userId: string): Promise<ProjectDetail[]> {
+  const rows = await query<Record<string, unknown>>(
+    `SELECT
+       p.*,
+       sp.full_name  AS creator_name,
+       sp.username   AS creator_username,
+       sp.avatar_url AS creator_avatar_url,
+       '[]'::json AS skills,
+       '[]'::json AS members,
+       (SELECT COUNT(*)::int FROM project_members pm WHERE pm.project_id = p.id AND pm.left_at IS NULL) AS members_count,
+       (SELECT COUNT(*)::int FROM positions pos WHERE pos.project_id = p.id AND pos.is_active = true) AS positions_count
+     FROM project_bookmarks pb
+     JOIN projects p ON p.id = pb.project_id
+     LEFT JOIN student_profiles sp ON sp.user_id = p.created_by
+     WHERE pb.user_id = $1
+     ORDER BY pb.created_at DESC`,
+    [userId]
+  );
+
+  return rows.map((row) => ({
+    id: row.id as string,
+    teamId: (row.team_id as string) || null,
+    name: row.name as string,
+    slug: (row.slug as string) || '',
+    tagline: (row.tagline as string) || null,
+    description: (row.description as string) || '',
+    domain: (row.domain as string) || null,
+    tags: Array.isArray(row.tags) ? (row.tags as string[]) : [],
+    status: (row.status as ProjectDetail['status']) || 'active',
+    recruitmentStatus: (row.recruitment_status as ProjectDetail['recruitmentStatus']) || 'closed',
+    teamSize: (row.max_team_size as number) || 5,
+    isPublic: Boolean(row.is_public),
+    isFeatured: Boolean(row.is_featured),
+    startDate: row.start_date ? new Date(row.start_date as Date).toISOString() : null,
+    endDate: row.end_date ? new Date(row.end_date as Date).toISOString() : null,
+    thumbnailUrl: (row.thumbnail_url as string) || null,
+    githubUrl: (row.github_url as string) || null,
+    demoUrl: (row.demo_url as string) || null,
+    documentationUrl: (row.documentation_url as string) || null,
+    createdBy: row.created_by as string,
+    creatorName: (row.creator_name as string) || 'Student',
+    creatorUsername: (row.creator_username as string) || '',
+    creatorAvatarUrl: (row.creator_avatar_url as string) || null,
+    skills: [],
+    members: [],
+    createdAt: new Date(row.created_at as Date).toISOString(),
+    updatedAt: new Date(row.updated_at as Date).toISOString(),
+  } as ProjectDetail));
+}
+
+// =============================================================================
+// PROJECT ACTIVITY LOG
+// =============================================================================
+
+export interface ActivityEntry {
+  id: string;
+  projectId: string;
+  userId: string | null;
+  actorName: string | null;
+  actorUsername: string | null;
+  actorAvatarUrl: string | null;
+  action: string;
+  targetType: string | null;
+  targetId: string | null;
+  metadata: Record<string, unknown> | null;
+  createdAt: string;
+}
+
+export async function logActivity(
+  projectId: string,
+  userId: string | null,
+  action: string,
+  targetType?: string | null,
+  targetId?: string | null,
+  metadata?: Record<string, unknown> | null
+): Promise<void> {
+  try {
+    await query(
+      `INSERT INTO project_activity (project_id, user_id, action, target_type, target_id, metadata)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [projectId, userId || null, action, targetType || null, targetId || null, metadata ? JSON.stringify(metadata) : null]
+    );
+  } catch {
+    // Activity logging must never break main operations
+  }
+}
+
+export async function getProjectActivity(projectId: string, limit = 50): Promise<ActivityEntry[]> {
+  const rows = await query<Record<string, unknown>>(
+    `SELECT
+       pa.*,
+       sp.full_name  AS actor_name,
+       sp.username   AS actor_username,
+       sp.avatar_url AS actor_avatar_url
+     FROM project_activity pa
+     LEFT JOIN student_profiles sp ON sp.user_id = pa.user_id
+     WHERE pa.project_id = $1
+     ORDER BY pa.created_at DESC
+     LIMIT $2`,
+    [projectId, limit]
+  );
+
+  return rows.map((r) => ({
+    id: r.id as string,
+    projectId: r.project_id as string,
+    userId: (r.user_id as string) || null,
+    actorName: (r.actor_name as string) || null,
+    actorUsername: (r.actor_username as string) || null,
+    actorAvatarUrl: (r.actor_avatar_url as string) || null,
+    action: r.action as string,
+    targetType: (r.target_type as string) || null,
+    targetId: (r.target_id as string) || null,
+    metadata: r.metadata ? (r.metadata as Record<string, unknown>) : null,
+    createdAt: new Date(r.created_at as Date).toISOString(),
+  }));
+}
+
 export async function reviewJoinRequest(
   projectId: string,
   requestId: string,
@@ -845,6 +995,7 @@ export async function reviewJoinRequest(
       referenceType: 'project',
       referenceId: projectId,
     }).catch(() => {});
+    logActivity(projectId, reqRow.requester_user_id, 'member_joined', 'user', reqRow.requester_user_id, {}).catch(() => {});
   } else {
     // Rejected
     await query(
@@ -929,3 +1080,4 @@ export async function getMySentJoinRequests(userId: string): Promise<JoinRequest
     updatedAt: new Date(row.updated_at as Date).toISOString(),
   }));
 }
+

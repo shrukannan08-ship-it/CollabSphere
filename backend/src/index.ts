@@ -15,6 +15,8 @@ import projectsRouter from './modules/projects/projects.router';
 import positionsRouter from './modules/teams/positions.router';
 import discussionsRouter from './modules/projects/discussions.router';
 import notificationsRouter from './modules/notifications/notifications.router';
+import tasksRouter from './modules/tasks/tasks.router';
+import resourcesRouter from './modules/projects/resources.router';
 
 // WebSocket (Phase 3 — stub for now)
 // import { setupWebSocket } from './websocket/ws-server';
@@ -95,6 +97,8 @@ apiV1.use('/projects', projectsRouter);
 apiV1.use('/positions', positionsRouter);
 apiV1.use('/discussions', discussionsRouter);
 apiV1.use('/notifications', notificationsRouter);
+apiV1.use('/tasks', tasksRouter);
+apiV1.use('/resources', resourcesRouter);
 
 // More routers will be added in subsequent phases:
 // apiV1.use('/teams', teamsRouter);

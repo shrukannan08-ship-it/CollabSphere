@@ -701,5 +701,217 @@ export const notificationsApi = {
     api.post<{ message: string }>('/notifications/read-all'),
 };
 
+// ---------------------------------------------------------------------------
+// Tasks & Milestones API
+// ---------------------------------------------------------------------------
+export interface TaskAssignee {
+  userId: string;
+  fullName: string;
+  username: string;
+  avatarUrl: string | null;
+}
+
+export interface TaskDetail {
+  id: string;
+  projectId: string;
+  milestoneId: string | null;
+  milestoneTitle: string | null;
+  title: string;
+  description: string | null;
+  status: 'todo' | 'in_progress' | 'done' | 'cancelled';
+  priority: 'low' | 'medium' | 'high' | 'urgent';
+  dueDate: string | null;
+  completedAt: string | null;
+  createdBy: string;
+  creatorName: string;
+  creatorUsername: string;
+  assignees: TaskAssignee[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface MilestoneDetail {
+  id: string;
+  projectId: string;
+  title: string;
+  description: string | null;
+  dueDate: string | null;
+  completedAt: string | null;
+  createdBy: string;
+  creatorName: string;
+  taskCount: number;
+  doneCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateTaskInput {
+  projectId: string;
+  milestoneId?: string | null;
+  title: string;
+  description?: string | null;
+  status?: 'todo' | 'in_progress' | 'done' | 'cancelled';
+  priority?: 'low' | 'medium' | 'high' | 'urgent';
+  dueDate?: string | null;
+  assigneeIds?: string[];
+}
+
+export interface UpdateTaskInput {
+  title?: string;
+  description?: string | null;
+  status?: 'todo' | 'in_progress' | 'done' | 'cancelled';
+  priority?: 'low' | 'medium' | 'high' | 'urgent';
+  milestoneId?: string | null;
+  dueDate?: string | null;
+}
+
+export interface CreateMilestoneInput {
+  projectId: string;
+  title: string;
+  description?: string | null;
+  dueDate?: string | null;
+}
+
+export interface UpdateMilestoneInput {
+  title?: string;
+  description?: string | null;
+  dueDate?: string | null;
+}
+
+export const tasksApi = {
+  listTasks: (params: { projectId: string; milestoneId?: string; status?: string; assigneeId?: string }) => {
+    const qs = new URLSearchParams(
+      Object.entries(params)
+        .filter(([, v]) => v !== undefined && v !== '')
+        .map(([k, v]) => [k, String(v)])
+    ).toString();
+    return api.get<TaskDetail[]>(`/tasks?${qs}`);
+  },
+
+  getTask: (id: string) => api.get<TaskDetail>(`/tasks/${id}`),
+
+  createTask: (data: CreateTaskInput) => api.post<TaskDetail>('/tasks', data),
+
+  updateTask: (id: string, data: UpdateTaskInput) => api.patch<TaskDetail>(`/tasks/${id}`, data),
+
+  deleteTask: (id: string) => api.delete<{ message: string }>(`/tasks/${id}`),
+
+  assignTask: (taskId: string, userId: string) =>
+    api.post<TaskDetail>(`/tasks/${taskId}/assign`, { userId }),
+
+  unassignTask: (taskId: string, userId: string) =>
+    api.delete<TaskDetail>(`/tasks/${taskId}/assign/${userId}`),
+
+  listMilestones: (projectId: string) =>
+    api.get<MilestoneDetail[]>(`/tasks/milestones?projectId=${encodeURIComponent(projectId)}`),
+
+  createMilestone: (data: CreateMilestoneInput) =>
+    api.post<MilestoneDetail>('/tasks/milestones', data),
+
+  updateMilestone: (id: string, data: UpdateMilestoneInput) =>
+    api.patch<MilestoneDetail>(`/tasks/milestones/${id}`, data),
+
+  completeMilestone: (id: string) =>
+    api.patch<MilestoneDetail>(`/tasks/milestones/${id}/complete`, {}),
+
+  deleteMilestone: (id: string) =>
+    api.delete<{ message: string }>(`/tasks/milestones/${id}`),
+
+  updateProjectMember: (projectId: string, memberId: string, data: { role?: string; contribution?: string }) =>
+    api.patch<{ message: string }>(`/tasks/projects/${projectId}/members/${memberId}`, data),
+
+  removeProjectMember: (projectId: string, memberId: string) =>
+    api.delete<{ message: string }>(`/tasks/projects/${projectId}/members/${memberId}`),
+};
+
+// ---------------------------------------------------------------------------
+// Bookmarks (Saved Projects) API
+// ---------------------------------------------------------------------------
+export const bookmarksApi = {
+  toggle: (projectId: string) =>
+    api.post<{ bookmarked: boolean }>(`/projects/${projectId}/bookmark`, {}),
+
+  status: (projectId: string) =>
+    api.get<{ bookmarked: boolean }>(`/projects/${projectId}/bookmark`),
+
+  getSaved: () =>
+    api.get<ProjectDetail[]>('/projects/saved/me'),
+};
+
+// ---------------------------------------------------------------------------
+// Activity Timeline API
+// ---------------------------------------------------------------------------
+export interface ActivityEntry {
+  id: string;
+  projectId: string;
+  userId: string | null;
+  actorName: string | null;
+  actorUsername: string | null;
+  actorAvatarUrl: string | null;
+  action: string;
+  targetType: string | null;
+  targetId: string | null;
+  metadata: Record<string, unknown> | null;
+  createdAt: string;
+}
+
+export const activityApi = {
+  getProjectActivity: (projectId: string, limit = 50) =>
+    api.get<ActivityEntry[]>(`/projects/${projectId}/activity?limit=${limit}`),
+};
+
+// ---------------------------------------------------------------------------
+// Project Resources API
+// ---------------------------------------------------------------------------
+export interface ResourceDetail {
+  id: string;
+  projectId: string;
+  uploadedBy: string;
+  uploaderName: string | null;
+  uploaderUsername: string | null;
+  uploaderAvatarUrl: string | null;
+  name: string;
+  description: string | null;
+  resourceType: 'file' | 'link';
+  url: string;
+  mimeType: string | null;
+  fileSize: number | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export const resourcesApi = {
+  list: (projectId: string) =>
+    api.get<ResourceDetail[]>(`/resources?projectId=${encodeURIComponent(projectId)}`),
+
+  uploadFile: async (projectId: string, file: File, name?: string, description?: string): Promise<ResourceDetail> => {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('projectId', projectId);
+    if (name) formData.append('name', name);
+    if (description) formData.append('description', description);
+
+    const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:8080/api/v1';
+    const token = localStorage.getItem('access_token');
+    const res = await fetch(`${BASE}/resources/upload`, {
+      method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      body: formData,
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ error: 'Upload failed' }));
+      throw new ApiClientError(err.error || 'Upload failed', res.status, err.code);
+    }
+    const json = await res.json();
+    return json.data as ResourceDetail;
+  },
+
+  addLink: (projectId: string, name: string, url: string, description?: string) =>
+    api.post<ResourceDetail>('/resources/link', { projectId, name, url, description }),
+
+  delete: (resourceId: string) =>
+    api.delete<{ message: string }>(`/resources/${resourceId}`),
+};
+
 
 

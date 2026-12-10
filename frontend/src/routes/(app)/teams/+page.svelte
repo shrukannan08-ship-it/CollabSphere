@@ -354,33 +354,37 @@
 		flex-wrap: wrap;
 		gap: 20px;
 		padding: 28px 32px;
-		background: linear-gradient(125deg, #f0f7ff 0%, #dcecff 58%, #cae2ff 100%);
-		border-radius: 20px;
-		border: 1px solid #d5e6fc;
-		box-shadow: 0 4px 18px rgba(29, 114, 254, 0.06);
+		background: rgba(255, 255, 255, 0.65);
+		backdrop-filter: blur(20px);
+		border-radius: 28px;
+		border: 1.5px solid rgba(255, 255, 255, 0.88);
+		box-shadow: 0 10px 30px rgba(35, 55, 45, 0.05);
 	}
 
 	.hero-category-tag {
-		font-size: 11px;
+		font-size: 0.775rem;
 		font-weight: 700;
 		text-transform: uppercase;
 		letter-spacing: 0.08em;
-		color: #1d72fe;
+		color: #38675c;
+		background: rgba(56, 103, 92, 0.12);
+		padding: 4px 12px;
+		border-radius: 9999px;
 		margin-bottom: 6px;
 		display: inline-block;
 	}
 
 	.hero-title {
-		font-size: 28px;
-		font-weight: 800;
-		color: #0f172a;
+		font-size: 32px;
+		font-weight: 850;
+		color: #172b22;
 		letter-spacing: -0.02em;
 		margin: 0 0 8px 0;
 	}
 
 	.hero-subtitle {
 		font-size: 14px;
-		color: #64748b;
+		color: #4b6357;
 		max-width: 600px;
 		line-height: 1.5;
 		margin: 0;
@@ -404,10 +408,11 @@
 		align-items: center;
 		gap: 16px;
 		padding: 20px 24px;
-		background: #ffffff;
-		border-radius: 20px;
-		border: 1px solid rgba(226, 232, 240, 0.85);
-		box-shadow: 0 4px 14px rgba(0, 0, 0, 0.02);
+		background: rgba(255, 255, 255, 0.65);
+		backdrop-filter: blur(18px);
+		border-radius: 24px;
+		border: 1.5px solid rgba(255, 255, 255, 0.88);
+		box-shadow: 0 6px 20px rgba(35, 55, 45, 0.04);
 	}
 
 	.metric-icon-circle {

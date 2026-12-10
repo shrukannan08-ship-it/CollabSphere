@@ -9,65 +9,73 @@
    CSS Custom Properties — Design Tokens
    -------------------------------------------------------------------------- */
 :root {
-  /* Brand colors */
-  --color-primary-50: #eff6ff;
-  --color-primary-100: #dbeafe;
-  --color-primary-200: #bfdbfe;
-  --color-primary-300: #93c5fd;
-  --color-primary-400: #60a5fa;
-  --color-primary-500: #1d72fe;
-  --color-primary-600: #155bd5;
-  --color-primary-700: #1e40af;
-  --color-primary-800: #1e3a8a;
-  --color-primary-900: #172554;
+  /* Brand colors — NovaFlow Sage Green & Warm Peach (Screenshot 2) */
+  --color-primary-50: #eff5f2;
+  --color-primary-100: #dbebe3;
+  --color-primary-200: #bad9cb;
+  --color-primary-300: #92bfad;
+  --color-primary-400: #5d9f8a;
+  --color-primary-500: #38675c;
+  --color-primary-600: #2d554c;
+  --color-primary-700: #24443c;
+  --color-primary-800: #1b352e;
+  --color-primary-900: #132722;
 
-  /* Pastel Stat Card Tints (First Reference Screenshot) */
-  --color-pastel-lavender: #f5f3ff;
-  --color-pastel-lavender-dark: #9333ea;
-  --color-pastel-blue: #eff6ff;
-  --color-pastel-blue-dark: #2563eb;
-  --color-pastel-mint: #ecfdf5;
-  --color-pastel-mint-dark: #16a34a;
-  --color-pastel-peach: #fff4ed;
-  --color-pastel-peach-dark: #ea580c;
+  /* Peach & Terracotta Warm Accents */
+  --color-peach-50: #fef7f2;
+  --color-peach-100: #faebd9;
+  --color-peach-200: #f5d6bb;
+  --color-peach-400: #e5aa7f;
+  --color-peach-500: #d89b72;
+  --color-peach-600: #c27d4f;
+
+  /* Pastel Card Tints (Screenshot 2 Frosted Tones) */
+  --color-pastel-lavender: #f3f0fb;
+  --color-pastel-lavender-dark: #7c3aed;
+  --color-pastel-blue: #edf5f8;
+  --color-pastel-blue-dark: #0284c7;
+  --color-pastel-mint: #ebf6f1;
+  --color-pastel-mint-dark: #2d6a57;
+  --color-pastel-peach: #fcf1e8;
+  --color-pastel-peach-dark: #c2692f;
 
   /* Neutral palette */
   --color-neutral-0: #ffffff;
-  --color-neutral-50: #f8fafc;
-  --color-neutral-100: #f1f5f9;
-  --color-neutral-200: #e2e8f0;
-  --color-neutral-300: #cbd5e1;
-  --color-neutral-400: #94a3b8;
-  --color-neutral-500: #64748b;
-  --color-neutral-600: #475569;
-  --color-neutral-700: #334155;
-  --color-neutral-800: #1e293b;
-  --color-neutral-900: #0f172a;
-  --color-neutral-950: #020617;
+  --color-neutral-50: #f9fbf9;
+  --color-neutral-100: #f1f5f3;
+  --color-neutral-200: #e2e9e5;
+  --color-neutral-300: #c9d5cf;
+  --color-neutral-400: #9cb1a7;
+  --color-neutral-500: #6f877d;
+  --color-neutral-600: #52675e;
+  --color-neutral-700: #3b4c45;
+  --color-neutral-800: #26332e;
+  --color-neutral-900: #18221e;
+  --color-neutral-950: #0d1411;
 
   /* Semantic colors */
-  --color-success: #10b981;
-  --color-success-light: #d1fae5;
-  --color-warning: #f59e0b;
+  --color-success: #15803d;
+  --color-success-light: #dcfce7;
+  --color-warning: #d97706;
   --color-warning-light: #fef3c7;
-  --color-error: #ef4444;
+  --color-error: #dc2626;
   --color-error-light: #fee2e2;
   --color-info: #0284c7;
   --color-info-light: #e0f2fe;
 
-  /* Surface colors */
-  --color-bg: #f4f7fc;
-  --color-surface: #ffffff;
+  /* Surface & Frosted Glass colors */
+  --color-bg: #f4f7f5;
+  --color-surface: rgba(255, 255, 255, 0.72);
   --color-surface-raised: #ffffff;
-  --color-border: #e2e8f0;
-  --color-border-subtle: #edf2f7;
+  --color-border: rgba(255, 255, 255, 0.85);
+  --color-border-subtle: #e5ece8;
 
   /* Text colors */
-  --color-text-primary: #1e293b;
-  --color-text-secondary: #64748b;
-  --color-text-tertiary: #94a3b8;
+  --color-text-primary: #182e25;
+  --color-text-secondary: #435e52;
+  --color-text-tertiary: #759286;
   --color-text-inverse: #ffffff;
-  --color-text-brand: #1d72fe;
+  --color-text-brand: #38675c;
 
   /* Typography */
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -357,4 +365,40 @@ button {
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+/* ==========================================================================
+   Castle Interior Theme — Royal Architectural Tokens & Subtle Accents
+   ========================================================================== */
+:root {
+  --castle-gold: #c99a45;
+  --castle-gold-light: #f3d085;
+  --castle-gold-border: rgba(201, 154, 69, 0.28);
+  --castle-gold-glow: rgba(243, 208, 133, 0.16);
+  --castle-stone-bg: rgba(255, 253, 249, 0.86);
+  --castle-midnight: #0f172a;
+}
+
+/* Royal architectural card frame (subtle gold trim + soft stone elevation) */
+.castle-royal-card {
+  background: var(--castle-stone-bg);
+  border: 1px solid var(--castle-gold-border);
+  box-shadow:
+    0 10px 30px rgba(15, 23, 42, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.castle-royal-card:hover {
+  border-color: rgba(201, 154, 69, 0.48);
+  box-shadow:
+    0 14px 36px rgba(15, 23, 42, 0.08),
+    0 0 0 1px rgba(243, 208, 133, 0.18);
+}
+
+/* Subtle gold divider */
+.castle-gold-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--castle-gold-border), transparent);
+  border: none;
 }

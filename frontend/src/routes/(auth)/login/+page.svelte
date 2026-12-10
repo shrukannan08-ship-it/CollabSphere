@@ -1,20 +1,20 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { authStore, ui } from '$lib/stores/auth';
+	import { authStore } from '$lib/stores/auth';
 	import { ApiClientError } from '$lib/api/client';
 
-	// Input fields initialized strictly empty (no fake/pre-filled details)
 	let email = $state('');
 	let password = $state('');
 	let rememberMe = $state(true);
 	let showPassword = $state(false);
 	let loading = $state(false);
 	let error = $state<string | null>(null);
+	let videoEl: HTMLVideoElement | undefined = $state();
 
 	function validate(): boolean {
 		error = null;
 		if (!email.trim()) {
-			error = 'Please enter your username or email';
+			error = 'Please enter your email or username';
 			return false;
 		}
 		if (!password) {
@@ -36,7 +36,7 @@
 		} catch (err) {
 			if (err instanceof ApiClientError) {
 				if (err.status === 401) {
-					error = 'Invalid username/email or password';
+					error = 'Invalid email/username or password';
 				} else if (err.details && err.details.length > 0) {
 					error = err.details[0].message;
 				} else {
@@ -49,441 +49,431 @@
 			loading = false;
 		}
 	}
+
+	function replayAnimation() {
+		if (videoEl) {
+			videoEl.currentTime = 1.25;
+			videoEl.play().catch(() => {});
+		}
+	}
+
+	function handleVideoTimeUpdate() {
+		if (videoEl && videoEl.currentTime < 1.25) {
+			videoEl.currentTime = 1.25;
+		}
+	}
 </script>
 
 <svelte:head>
-	<title>Login — CollabSphere</title>
+	<title>Sign In — CollabSphere</title>
 </svelte:head>
 
-<div class="login-viewport-wrapper">
-	<!-- Glassmorphic Login Card (Exact match to reference screenshot) -->
-	<div class="glass-login-card">
-		<!-- Header -->
-		<div class="glass-header">
-			<h1 class="glass-title">Login</h1>
-			<p class="glass-subtitle">Welcome back please login to your account</p>
+<div class="split-castle-shell">
+	<!-- Left 60% Panel: Castle Video -->
+	<section class="castle-panel" aria-label="Castle entrance animation">
+		<video
+			bind:this={videoEl}
+			class="castle-video"
+			src="/castle/castle-entrance.mp4#t=1.25"
+			autoplay
+			muted
+			loop
+			playsinline
+			preload="auto"
+			ontimeupdate={handleVideoTimeUpdate}
+		></video>
+
+		<button type="button" class="replay-btn" onclick={replayAnimation} title="Replay castle entrance">
+			<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+				<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+				<path d="M3 3v5h5" />
+			</svg>
+			<span>Replay Entrance</span>
+		</button>
+
+		<div class="castle-scrim" aria-hidden="true"></div>
+
+		<div class="castle-editorial">
+			<h2>Where Ideas Become Reality.</h2>
+			<p>Discover projects. Connect with talented student builders. Create something extraordinary together.</p>
+			<div class="castle-highlights">
+				<span>Discover Projects</span>
+				<span class="dot">•</span>
+				<span>Build Together</span>
+				<span class="dot">•</span>
+				<span>Showcase Your Work</span>
+			</div>
 		</div>
+	</section>
 
-		<!-- Error Message Alert (if any) -->
-		{#if error}
-			<div class="glass-error-banner" role="alert">
-				<span class="error-icon">⚠️</span>
-				<span>{error}</span>
-			</div>
-		{/if}
-
-		<!-- Login Form -->
-		<form class="glass-form" onsubmit={handleLogin} novalidate>
-			<!-- User Name Input -->
-			<div class="glass-input-wrapper">
-				<input
-					id="username-or-email"
-					type="text"
-					class="glass-input-field"
-					placeholder="User Name"
-					bind:value={email}
-					autocomplete="username"
-					required
-				/>
-				<span class="glass-input-icon" aria-hidden="true">
-					<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-						<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-						<circle cx="12" cy="7" r="4"/>
-					</svg>
-				</span>
+	<!-- Right 40% Panel: Full-Height Sign-In Form -->
+	<main class="form-panel">
+		<div class="form-inner">
+			<div class="card-crest">
+				<svg width="28" height="28" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+					<circle cx="22" cy="22" r="21" stroke="rgba(232,195,118,0.55)" stroke-width="1.5" />
+					<circle cx="22" cy="22" r="4.5" fill="#F3D085" />
+					<path d="M14 22C14 17.58 17.58 14 22 14C26.42 14 30 17.58 30 22" stroke="#F3D085" stroke-width="2" stroke-linecap="round"/>
+					<path d="M17 29C17 29 18.5 32 22 32C25.5 32 27 29 27 29" stroke="#F3D085" stroke-width="2" stroke-linecap="round"/>
+				</svg>
+				<span class="brand-name">CollabSphere</span>
 			</div>
 
-			<!-- Password Input with Visibility Toggle -->
-			<div class="glass-input-wrapper">
-				<input
-					id="password"
-					type={showPassword ? 'text' : 'password'}
-					class="glass-input-field"
-					placeholder="Password"
-					bind:value={password}
-					autocomplete="current-password"
-					required
-				/>
-				<button
-					type="button"
-					class="glass-password-toggle-btn"
-					onclick={() => (showPassword = !showPassword)}
-					aria-label={showPassword ? 'Hide password' : 'Show password'}
-					title={showPassword ? 'Hide password' : 'Show password'}
-				>
-					{#if showPassword}
-						<!-- Eye Open -->
-						<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-							<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-							<circle cx="12" cy="12" r="3"/>
-						</svg>
+			<header class="card-header">
+				<h1>Enter the Castle</h1>
+				<p>Sign in to collaborate with student builders worldwide</p>
+			</header>
+
+			{#if error}
+				<div class="auth-error" role="alert">
+					<span>{error}</span>
+				</div>
+			{/if}
+
+			<form onsubmit={handleLogin} class="auth-form" novalidate>
+				<div class="field">
+					<label for="email">Email or Username</label>
+					<input
+						id="email"
+						type="text"
+						bind:value={email}
+						placeholder="you@university.edu"
+						autocomplete="username"
+						required
+						disabled={loading}
+					/>
+				</div>
+
+				<div class="field">
+					<label for="password">Password</label>
+					<div class="password-wrap">
+						<input
+							id="password"
+							type={showPassword ? 'text' : 'password'}
+							bind:value={password}
+							placeholder="Enter your password"
+							autocomplete="current-password"
+							required
+							disabled={loading}
+						/>
+						<button
+							type="button"
+							class="toggle-pw"
+							onclick={() => (showPassword = !showPassword)}
+							aria-label={showPassword ? 'Hide password' : 'Show password'}
+						>
+							{showPassword ? 'Hide' : 'Show'}
+						</button>
+					</div>
+				</div>
+
+				<div class="form-row">
+					<label class="remember-label">
+						<input type="checkbox" bind:checked={rememberMe} />
+						<span>Remember me</span>
+					</label>
+					<a href="/register" class="gold-link">Create account</a>
+				</div>
+
+				<button type="submit" class="enter-btn" disabled={loading}>
+					{#if loading}
+						<span class="spinner"></span>
+						<span>Opening Gates...</span>
 					{:else}
-						<!-- Eye Off (Slash) matching screenshot -->
-						<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-							<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
-							<line x1="1" y1="1" x2="23" y2="23"/>
-						</svg>
+						<span>Sign In</span>
 					{/if}
 				</button>
-			</div>
-
-			<!-- Remember Me Checkbox Row -->
-			<div class="remember-row">
-				<label class="custom-checkbox-label">
-					<input
-						type="checkbox"
-						class="native-checkbox"
-						bind:checked={rememberMe}
-					/>
-					<span class="custom-checkbox-box" aria-hidden="true">
-						{#if rememberMe}
-							<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
-								<polyline points="20 6 9 17 4 12"/>
-							</svg>
-						{/if}
-					</span>
-					<span class="remember-text">Remember me</span>
-				</label>
-			</div>
-
-			<!-- Login Button -->
-			<button type="submit" class="glass-login-btn" disabled={loading}>
-				{#if loading}
-					<span class="btn-spinner" aria-hidden="true"></span>
-					<span>Signing in...</span>
-				{:else}
-					<span>Login</span>
-				{/if}
-			</button>
-		</form>
-
-		<!-- Footer: Signup Link -->
-		<div class="glass-footer">
-			<span class="signup-prompt">Don't have an account?</span>
-			<a href="/register" class="signup-link">Signup</a>
+			</form>
 		</div>
-
-		<!-- Sub-Footer Credit -->
-		<div class="glass-credit">
-			<span>created by <strong>Exnihiloo</strong></span>
-		</div>
-	</div>
+	</main>
 </div>
 
 <style>
-	/* Full viewport background using the attached golden courtyard sunset image */
-	.login-viewport-wrapper {
-		min-height: 100vh;
+	.split-castle-shell {
+		display: grid;
+		grid-template-columns: 60% 40%;
 		width: 100%;
+		min-height: 100dvh;
+		height: 100dvh;
+		background: #070b18;
+		font-family: 'Inter', system-ui, -apple-system, sans-serif;
+		overflow: hidden;
+	}
+
+	.castle-panel {
+		position: relative;
+		width: 100%;
+		height: 100%;
+		background: #070b18;
+		overflow: hidden;
+	}
+
+	.castle-video {
+		position: relative;
+		top: -12%;
+		width: 100%;
+		height: 138%;
+		object-fit: cover;
+		object-position: center 42%;
+		display: block;
+	}
+
+	.castle-scrim {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(180deg, rgba(7, 11, 24, 0.08) 0%, rgba(7, 11, 24, 0.28) 55%, rgba(7, 11, 24, 0.88) 100%);
+		pointer-events: none;
+	}
+
+	.castle-editorial {
+		position: absolute;
+		left: 36px;
+		right: 36px;
+		bottom: 32px;
+		z-index: 5;
+		max-width: 560px;
+		color: #f8fafc;
+	}
+
+	.castle-editorial h2 {
+		margin: 0 0 10px;
+		font-size: clamp(1.6rem, 2.5vw, 2.25rem);
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		color: #ffffff;
+		text-shadow: 0 2px 16px rgba(0, 0, 0, 0.55);
+	}
+
+	.castle-editorial p {
+		margin: 0 0 16px;
+		font-size: 14.5px;
+		line-height: 1.55;
+		color: rgba(226, 232, 240, 0.9);
+	}
+
+	.castle-highlights {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 10px;
+		font-size: 12.5px;
+		font-weight: 600;
+		letter-spacing: 0.03em;
+		color: #f3d085;
+	}
+
+	.castle-highlights .dot {
+		opacity: 0.55;
+	}
+
+	.replay-btn {
+		position: absolute;
+		top: 20px;
+		left: 20px;
+		z-index: 10;
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 8px 14px;
+		border-radius: 999px;
+		border: 1px solid rgba(232, 195, 118, 0.35);
+		background: rgba(10, 15, 32, 0.65);
+		backdrop-filter: blur(12px);
+		color: #f4d896;
+		font-size: 12px;
+		font-weight: 500;
+		cursor: pointer;
+	}
+
+	.replay-btn:hover {
+		background: rgba(18, 26, 52, 0.85);
+		border-color: rgba(232, 195, 118, 0.65);
+	}
+
+	.form-panel {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		padding: 24px 16px;
-		background-color: #6b4e3d;
-		background-image:
-			linear-gradient(rgba(30, 18, 12, 0.22), rgba(30, 18, 12, 0.30)),
-			url('/login-bg.jpg');
-		background-size: cover;
-		background-position: center center;
-		background-repeat: no-repeat;
-		background-attachment: fixed;
-		font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+		height: 100%;
+		padding: 40px 36px;
+		background: linear-gradient(160deg, #0b1124 0%, #090d1a 100%);
+		color: #f8fafc;
 		box-sizing: border-box;
+		overflow-y: auto;
 	}
 
-	/* Center Frosted Glassmorphism Card (readable against sunlit golden sky) */
-	.glass-login-card {
+	.form-inner {
 		width: 100%;
-		max-width: 390px;
-		background: rgba(38, 24, 18, 0.36);
-		backdrop-filter: blur(22px);
-		-webkit-backdrop-filter: blur(22px);
-		border-radius: 28px;
-		border: 1.5px solid rgba(255, 238, 215, 0.45);
-		box-shadow:
-			0 24px 60px rgba(28, 16, 10, 0.42),
-			inset 0 1px 2px rgba(255, 245, 230, 0.55),
-			inset 0 -1px 2px rgba(0, 0, 0, 0.14);
-		padding: 40px 32px 28px;
-		display: flex;
-		flex-direction: column;
-		box-sizing: border-box;
-		animation: fadeInScale 0.3s ease-out;
+		max-width: 380px;
 	}
 
-	@keyframes fadeInScale {
-		from {
-			opacity: 0;
-			transform: scale(0.96) translateY(8px);
-		}
-		to {
-			opacity: 1;
-			transform: scale(1) translateY(0);
-		}
-	}
-
-	/* Card Header */
-	.glass-header {
-		text-align: left;
-		margin-bottom: 24px;
-	}
-
-	.glass-title {
-		font-size: 2.125rem;
-		font-weight: 700;
-		color: #ffffff;
-		margin: 0 0 8px 0;
-		letter-spacing: -0.01em;
-		text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-	}
-
-	.glass-subtitle {
-		font-size: 0.84375rem;
-		color: rgba(255, 255, 255, 0.88);
-		margin: 0;
-		font-weight: 400;
-		line-height: 1.4;
-		text-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-	}
-
-	/* Error Banner */
-	.glass-error-banner {
+	.card-crest {
 		display: flex;
 		align-items: center;
-		gap: 8px;
-		padding: 10px 14px;
-		background: rgba(220, 38, 38, 0.28);
-		border: 1px solid rgba(254, 202, 202, 0.5);
-		border-radius: 12px;
-		color: #ffffff;
-		font-size: 0.8125rem;
-		font-weight: 500;
-		margin-bottom: 18px;
-		text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-	}
-	.error-icon {
-		font-size: 0.9375rem;
+		gap: 10px;
+		margin-bottom: 20px;
 	}
 
-	/* Form */
-	.glass-form {
+	.brand-name {
+		font-size: 15px;
+		font-weight: 600;
+		letter-spacing: 0.04em;
+		color: #f3d085;
+	}
+
+	.card-header h1 {
+		margin: 0 0 6px;
+		font-size: 26px;
+		font-weight: 700;
+		color: #ffffff;
+	}
+
+	.card-header p {
+		margin: 0 0 24px;
+		font-size: 14px;
+		color: rgba(226, 232, 240, 0.78);
+	}
+
+	.auth-error {
+		margin-bottom: 16px;
+		padding: 10px 12px;
+		border-radius: 10px;
+		background: rgba(220, 38, 38, 0.18);
+		border: 1px solid rgba(248, 113, 113, 0.45);
+		color: #fecaca;
+		font-size: 13px;
+	}
+
+	.auth-form {
 		display: flex;
 		flex-direction: column;
 		gap: 16px;
 	}
 
-	/* Input Wrapper */
-	.glass-input-wrapper {
+	.field {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+	}
+
+	.field label {
+		font-size: 13px;
+		font-weight: 500;
+		color: rgba(241, 245, 249, 0.88);
+	}
+
+	.field input {
+		width: 100%;
+		padding: 11px 13px;
+		border-radius: 10px;
+		border: 1px solid rgba(232, 195, 118, 0.28);
+		background: rgba(7, 11, 24, 0.72);
+		color: #ffffff;
+		font-size: 14px;
+		outline: none;
+		box-sizing: border-box;
+	}
+
+	.field input:focus {
+		border-color: #f3d085;
+		box-shadow: 0 0 0 3px rgba(243, 208, 133, 0.18);
+	}
+
+	.password-wrap {
 		position: relative;
 		display: flex;
 		align-items: center;
-		width: 100%;
 	}
 
-	.glass-input-field {
-		width: 100%;
-		height: 48px;
-		background: rgba(255, 250, 244, 0.14);
-		border: 1.2px solid rgba(255, 240, 220, 0.42);
-		border-radius: 14px;
-		padding: 0 46px 0 18px;
-		font-size: 0.9375rem;
-		color: #ffffff;
-		outline: none;
-		box-sizing: border-box;
-		transition: all 0.2s ease;
-		box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);
+	.password-wrap input {
+		padding-right: 58px;
 	}
 
-	/* Placeholder styling: visible initially, naturally disappears on type */
-	.glass-input-field::placeholder {
-		color: rgba(255, 245, 232, 0.78);
-		font-weight: 400;
-	}
-
-	.glass-input-field:focus {
-		background: rgba(255, 250, 244, 0.22);
-		border-color: rgba(255, 242, 220, 0.9);
-		box-shadow:
-			0 0 0 3px rgba(255, 230, 195, 0.22),
-			inset 0 1px 2px rgba(0, 0, 0, 0.08);
-	}
-
-	/* Right Icons */
-	.glass-input-icon {
+	.toggle-pw {
 		position: absolute;
-		right: 16px;
-		color: rgba(255, 245, 232, 0.8);
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		pointer-events: none;
-	}
-
-	.glass-password-toggle-btn {
-		position: absolute;
-		right: 14px;
-		background: transparent;
+		right: 10px;
+		background: none;
 		border: none;
-		color: rgba(255, 245, 232, 0.8);
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		padding: 4px;
+		color: #f3d085;
+		font-size: 12px;
+		font-weight: 600;
 		cursor: pointer;
-		border-radius: 6px;
-		transition: color 0.15s ease, transform 0.15s ease;
-	}
-	.glass-password-toggle-btn:hover {
-		color: #ffffff;
-		transform: scale(1.08);
 	}
 
-	/* Custom Checkbox Row */
-	.remember-row {
+	.form-row {
 		display: flex;
 		align-items: center;
-		margin-top: 2px;
-		margin-bottom: 6px;
+		justify-content: space-between;
+		font-size: 13px;
 	}
 
-	.custom-checkbox-label {
-		display: flex;
+	.remember-label {
+		display: inline-flex;
 		align-items: center;
-		gap: 10px;
+		gap: 7px;
+		color: rgba(226, 232, 240, 0.82);
 		cursor: pointer;
-		user-select: none;
 	}
 
-	.native-checkbox {
-		position: absolute;
-		opacity: 0;
-		width: 0;
-		height: 0;
-		pointer-events: none;
-	}
-
-	.custom-checkbox-box {
-		width: 18px;
-		height: 18px;
-		border-radius: 5px;
-		background: #c48a5a;
-		border: 1px solid rgba(255, 240, 220, 0.6);
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		transition: background 0.15s ease;
-		box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-	}
-
-	.native-checkbox:not(:checked) + .custom-checkbox-box {
-		background: rgba(255, 255, 255, 0.18);
-	}
-
-	.remember-text {
-		font-size: 0.8125rem;
-		color: rgba(255, 248, 240, 0.94);
+	.gold-link {
+		color: #f3d085;
+		text-decoration: none;
 		font-weight: 500;
-		text-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
 	}
 
-	/* Login Button (warm golden-bronze gradient matching the sunset backdrop) */
-	.glass-login-btn {
+	.gold-link:hover {
+		text-decoration: underline;
+	}
+
+	.enter-btn {
+		margin-top: 6px;
 		width: 100%;
-		height: 48px;
-		border-radius: 14px;
-		border: 1px solid rgba(255, 238, 210, 0.42);
-		background: linear-gradient(180deg, #d49b6a 0%, #965d38 100%);
-		color: #ffffff;
-		font-size: 1.0625rem;
+		padding: 12px 16px;
+		border-radius: 12px;
+		border: 1px solid rgba(255, 232, 179, 0.45);
+		background: linear-gradient(135deg, #d4a145 0%, #f3d085 50%, #c68d2e 100%);
+		color: #131829;
+		font-size: 15px;
 		font-weight: 700;
 		cursor: pointer;
-		display: flex;
+		display: inline-flex;
 		align-items: center;
 		justify-content: center;
 		gap: 8px;
-		box-shadow:
-			0 8px 22px rgba(45, 22, 10, 0.42),
-			inset 0 1px 1px rgba(255, 245, 230, 0.55);
-		transition: all 0.18s ease;
-		text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
-		margin-top: 4px;
+		box-shadow: 0 8px 24px rgba(212, 161, 69, 0.35);
 	}
-	.glass-login-btn:hover:not(:disabled) {
-		background: linear-gradient(180deg, #dfa776 0%, #a56942 100%);
-		transform: translateY(-1px);
-		box-shadow:
-			0 10px 26px rgba(45, 22, 10, 0.48),
-			inset 0 1px 1px rgba(255, 245, 230, 0.65);
-	}
-	.glass-login-btn:active:not(:disabled) {
-		transform: translateY(1px);
-		box-shadow: 0 4px 12px rgba(25, 48, 70, 0.35);
-	}
-	.glass-login-btn:disabled {
+
+	.enter-btn:disabled {
 		opacity: 0.7;
 		cursor: not-allowed;
 	}
 
-	.btn-spinner {
+	.spinner {
 		width: 16px;
 		height: 16px;
-		border: 2px solid rgba(255, 255, 255, 0.35);
-		border-top-color: #ffffff;
+		border: 2px solid rgba(19, 24, 41, 0.25);
+		border-top-color: #131829;
 		border-radius: 50%;
 		animation: spin 0.7s linear infinite;
 	}
+
 	@keyframes spin {
 		to { transform: rotate(360deg); }
 	}
 
-	/* Footer: Signup Link */
-	.glass-footer {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 6px;
-		margin-top: 20px;
-		font-size: 0.8125rem;
-	}
-
-	.signup-prompt {
-		color: rgba(255, 255, 255, 0.85);
-		text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
-	}
-
-	.signup-link {
-		color: #ffffff;
-		font-weight: 700;
-		text-decoration: none;
-		text-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-		transition: text-decoration 0.15s ease;
-	}
-	.signup-link:hover {
-		text-decoration: underline;
-	}
-
-	/* Sub-Footer Credit */
-	.glass-credit {
-		text-align: center;
-		margin-top: 28px;
-		font-size: 0.6875rem;
-		color: rgba(255, 255, 255, 0.65);
-		letter-spacing: 0.02em;
-	}
-	.glass-credit strong {
-		color: rgba(255, 255, 255, 0.85);
-		font-weight: 700;
-	}
-
-	/* Mobile responsive adjustments */
-	@media (max-width: 480px) {
-		.glass-login-card {
-			padding: 32px 22px 24px;
-			border-radius: 22px;
+	@media (max-width: 900px) {
+		.split-castle-shell {
+			grid-template-columns: 1fr;
+			height: auto;
+			min-height: 100dvh;
+			overflow-y: auto;
 		}
-		.glass-title {
-			font-size: 1.875rem;
+		.castle-panel {
+			height: 46vh;
+		}
+		.form-panel {
+			height: auto;
+			padding: 32px 20px;
 		}
 	}
 </style>

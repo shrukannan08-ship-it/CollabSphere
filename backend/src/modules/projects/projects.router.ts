@@ -188,4 +188,54 @@ router.patch('/:id/requests/:requestId', requireAuth, async (req: Request, res: 
   }
 });
 
+// ---------------------------------------------------------------------------
+// POST /projects/:id/bookmark — toggle bookmark (auth required)
+// ---------------------------------------------------------------------------
+router.post('/:id/bookmark', requireAuth, async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const result = await projectsService.toggleBookmark(req.user!.sub, req.params.id);
+    res.json({ data: result });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ---------------------------------------------------------------------------
+// GET /projects/:id/bookmark — check bookmark status
+// ---------------------------------------------------------------------------
+router.get('/:id/bookmark', requireAuth, async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const bookmarked = await projectsService.getBookmarkStatus(req.user!.sub, req.params.id);
+    res.json({ data: { bookmarked } });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ---------------------------------------------------------------------------
+// GET /projects/saved — get saved/bookmarked projects for current user
+// ---------------------------------------------------------------------------
+router.get('/saved/me', requireAuth, async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const projects = await projectsService.getSavedProjects(req.user!.sub);
+    res.json({ data: projects });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ---------------------------------------------------------------------------
+// GET /projects/:id/activity — get project activity timeline
+// ---------------------------------------------------------------------------
+router.get('/:id/activity', requireAuth, async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const limit = Math.min(Number(req.query.limit) || 50, 100);
+    const activity = await projectsService.getProjectActivity(req.params.id, limit);
+    res.json({ data: activity });
+  } catch (err) {
+    next(err);
+  }
+});
+
 export default router;
+

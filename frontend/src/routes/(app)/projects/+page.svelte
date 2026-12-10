@@ -440,29 +440,30 @@
 		min-width: 0;
 	}
 
-	/* Clean Blue Hero Banner (First Screenshot Aesthetic) */
+	/* NovaFlow Sage-Peach Hero Banner (Screenshot 2 Aesthetic) */
 	.projects-hero-banner {
-		background: linear-gradient(135deg, #2563eb 0%, #1d72fe 65%, #3b82f6 100%);
-		border-radius: 20px;
+		background: linear-gradient(135deg, #38675c 0%, #467a6f 42%, #d89b72 100%);
+		border-radius: 28px;
 		padding: 28px 32px;
 		color: #ffffff;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		gap: 20px;
-		box-shadow: 0 8px 24px rgba(29, 114, 254, 0.22);
+		box-shadow: 0 12px 32px rgba(56, 103, 92, 0.28);
 	}
 
 	.hero-banner-title {
-		font-size: 1.5rem;
-		font-weight: 800;
+		font-size: 1.65rem;
+		font-weight: 850;
+		letter-spacing: -0.02em;
 		color: #ffffff;
 		margin: 0 0 8px 0;
 	}
 
 	.hero-banner-sub {
-		font-size: 0.875rem;
-		color: rgba(255, 255, 255, 0.9);
+		font-size: 0.925rem;
+		color: rgba(255, 255, 255, 0.92);
 		margin: 0 0 18px 0;
 		max-width: 540px;
 		line-height: 1.5;
@@ -470,48 +471,55 @@
 
 	.hero-banner-actions {
 		display: flex;
-		gap: 10px;
+		gap: 12px;
 		flex-wrap: wrap;
 	}
 
 	.banner-btn-white {
-		padding: 9px 18px;
-		border-radius: 10px;
+		padding: 10px 22px;
+		border-radius: 9999px;
 		background: #ffffff;
-		color: #1d72fe;
-		font-size: 0.8125rem;
+		color: #244639;
+		font-size: 0.875rem;
 		font-weight: 700;
 		text-decoration: none;
+		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+		transition: all 0.2s ease;
 	}
 	.banner-btn-white:hover {
-		background: #f8fafc;
+		background: #f8faf9;
+		transform: translateY(-1px);
 		text-decoration: none;
 	}
 
 	.banner-btn-ghost {
-		padding: 9px 18px;
-		border-radius: 10px;
-		background: rgba(255, 255, 255, 0.16);
-		border: 1px solid rgba(255, 255, 255, 0.4);
+		padding: 10px 22px;
+		border-radius: 9999px;
+		background: rgba(255, 255, 255, 0.2);
+		border: 1px solid rgba(255, 255, 255, 0.45);
 		color: #ffffff;
-		font-size: 0.8125rem;
+		font-size: 0.875rem;
 		font-weight: 600;
 		text-decoration: none;
+		transition: all 0.2s ease;
 	}
 	.banner-btn-ghost:hover {
-		background: rgba(255, 255, 255, 0.25);
+		background: rgba(255, 255, 255, 0.3);
+		transform: translateY(-1px);
 		text-decoration: none;
 	}
 
 	/* Toolbar Card */
 	.toolbar-card {
-		padding: 18px 20px;
+		padding: 18px 22px;
 		display: flex;
 		flex-direction: column;
 		gap: 14px;
-		background: #ffffff;
-		border-radius: 20px;
-		border: 1px solid #e6edf5;
+		background: rgba(255, 255, 255, 0.65);
+		backdrop-filter: blur(20px);
+		border-radius: 24px;
+		border: 1.5px solid rgba(255, 255, 255, 0.88);
+		box-shadow: 0 10px 30px rgba(35, 55, 45, 0.05);
 	}
 
 	.toolbar-top-row {
@@ -528,19 +536,21 @@
 	}
 
 	.tab-pill-btn {
-		padding: 8px 16px;
-		border-radius: 10px;
-		border: 1px solid #e2e8f0;
-		background: #f8fafc;
-		color: #475569;
-		font-size: 0.8125rem;
+		padding: 8px 18px;
+		border-radius: 9999px;
+		border: 1px solid rgba(255, 255, 255, 0.8);
+		background: rgba(255, 255, 255, 0.5);
+		color: #405b50;
+		font-size: 0.85rem;
 		font-weight: 600;
 		cursor: pointer;
+		transition: all 0.18s ease;
 	}
 	.tab-pill-btn.active {
-		background: #1d72fe;
-		border-color: #1d72fe;
+		background: #38675c;
+		border-color: #38675c;
 		color: #ffffff;
+		box-shadow: 0 4px 12px rgba(56, 103, 92, 0.25);
 	}
 
 	.search-inline-form {
@@ -552,24 +562,26 @@
 
 	.search-field {
 		flex: 1;
-		height: 38px;
-		border-radius: 10px;
-		border: 1px solid #e2e8f0;
-		padding: 0 12px;
-		font-size: 0.84375rem;
-		color: #0f172a;
+		height: 40px;
+		border-radius: 9999px;
+		border: 1px solid rgba(255, 255, 255, 0.9);
+		background: rgba(255, 255, 255, 0.8);
+		padding: 0 16px;
+		font-size: 0.875rem;
+		color: #182e25;
 		outline: none;
 	}
 	.search-field:focus {
-		border-color: #1d72fe;
+		border-color: #38675c;
+		box-shadow: 0 0 0 3px rgba(56, 103, 92, 0.18);
 	}
 
 	.search-submit-btn {
-		padding: 0 16px;
-		height: 38px;
-		border-radius: 10px;
+		padding: 0 20px;
+		height: 40px;
+		border-radius: 9999px;
 		border: none;
-		background: #1d72fe;
+		background: #38675c;
 		color: #ffffff;
 		font-size: 0.8125rem;
 		font-weight: 600;
@@ -928,5 +940,19 @@
 		.recruitment-select {
 			margin-left: 0;
 		}
+	}
+
+	/* Royal Architectural Project Framing */
+	.project-item-card {
+		border: 1px solid var(--castle-gold-border, rgba(201, 154, 69, 0.28));
+		box-shadow:
+			0 10px 28px rgba(15, 23, 42, 0.05),
+			inset 0 1px 0 rgba(255, 255, 255, 0.85);
+		transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+	}
+
+	.project-item-card:hover {
+		border-color: rgba(201, 154, 69, 0.5);
+		box-shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
 	}
 </style>

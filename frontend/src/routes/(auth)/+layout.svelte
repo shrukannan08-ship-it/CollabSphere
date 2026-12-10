@@ -85,9 +85,12 @@
 		min-height: 100vh;
 	}
 
-	/* Left — branding */
+	/* Left — branding (Midnight Castle Theme) */
 	.auth-branding {
-		background: linear-gradient(135deg, #1d4ed8 0%, #1d72fe 50%, #3b82f6 100%);
+		background:
+			linear-gradient(135deg, rgba(11, 17, 36, 0.88) 0%, rgba(19, 28, 56, 0.82) 100%),
+			url('/castle/sky-stars.jpg') center/cover no-repeat;
+		border-right: 1px solid rgba(232, 195, 118, 0.25);
 		position: relative;
 		overflow: hidden;
 		display: flex;

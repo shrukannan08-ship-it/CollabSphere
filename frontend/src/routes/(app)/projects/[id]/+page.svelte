@@ -5,6 +5,7 @@
 	import {
 		projectsApi,
 		positionsApi,
+		tasksApi,
 		ApiClientError,
 		type ProjectDetail,
 		type PositionDetail,
@@ -63,6 +64,12 @@
 	let loadingJoinRequests = $state(false);
 	let reviewingRequestId = $state<string | null>(null);
 	let responseMessages = $state<Record<string, string>>({});
+
+	// Member role management
+	let editingMemberId = $state<string | null>(null);
+	let editMemberRole = $state('');
+	let savingMemberRole = $state(false);
+	let removingMemberId = $state<string | null>(null);
 
 	const projectId = $derived(page.params.id);
 	const isOwner = $derived(Boolean(project && $currentUser && project.createdBy === $currentUser.id));
@@ -569,6 +576,16 @@
 					<a href="#team" class="tabstrip-pill-btn">Team Roster ({teamCount})</a>
 					<a href="#roles" class="tabstrip-pill-btn">Open Roles ({positions.length})</a>
 					<a href="#discussions" class="tabstrip-pill-btn">Discussions</a>
+					{#if isMember}
+						<a href="/projects/{project.id}/tasks" class="tabstrip-pill-btn">
+							<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+							Task Board
+						</a>
+						<a href="/projects/{project.id}/milestones" class="tabstrip-pill-btn">
+							<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+							Milestones
+						</a>
+					{/if}
 					{#if isOwner}
 						<a href="#join-requests" class="tabstrip-pill-btn highlight">
 							Join Requests {#if pendingJoinRequests.length > 0}({pendingJoinRequests.length}){/if}
@@ -971,9 +988,49 @@
 												{/if}
 											</div>
 											<div class="member-role-row">
-												<span class="member-role-badge {member.role.toLowerCase().includes('lead') ? 'role-lead' : ''}">
-													{member.role}
-												</span>
+												{#if isOwner && editingMemberId === member.userId}
+													<input
+														class="role-edit-input"
+														bind:value={editMemberRole}
+														placeholder="Role title…"
+													/>
+													<button class="role-save-btn" disabled={savingMemberRole} onclick={async () => {
+														savingMemberRole = true;
+														try {
+															await tasksApi.updateProjectMember(project!.id, member.userId, { role: editMemberRole.trim() });
+															const updated = await projectsApi.get(projectId);
+															project = updated.data;
+															editingMemberId = null;
+															ui.toast.success('Role updated');
+														} catch (err) {
+															ui.toast.error('Failed to update role');
+														} finally { savingMemberRole = false; }
+													}}>✓</button>
+													<button class="role-cancel-btn" onclick={() => (editingMemberId = null)}>✕</button>
+												{:else}
+													<span class="member-role-badge {member.role.toLowerCase().includes('lead') ? 'role-lead' : ''}">
+														{member.role}
+													</span>
+													{#if isOwner && member.userId !== project?.createdBy}
+														<button class="member-action-btn" title="Edit role" onclick={() => { editingMemberId = member.userId; editMemberRole = member.role || ''; }}>
+															<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+														</button>
+														<button class="member-action-btn danger" title="Remove member" disabled={removingMemberId === member.userId} onclick={async () => {
+															if (!confirm(`Remove ${member.fullName} from this project?`)) return;
+															removingMemberId = member.userId;
+															try {
+																await tasksApi.removeProjectMember(project!.id, member.userId);
+																const updated = await projectsApi.get(projectId);
+																project = updated.data;
+																ui.toast.success('Member removed');
+															} catch (err) {
+																ui.toast.error('Failed to remove member');
+															} finally { removingMemberId = null; }
+														}}>
+															<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+														</button>
+													{/if}
+												{/if}
 											</div>
 										</div>
 									</div>
@@ -1290,17 +1347,18 @@
 	}
 	.back-link:hover { text-decoration: underline; }
 
-	/* Hero Workspace (Aligned with First Website Reference) */
+	/* Hero Workspace (NovaFlow Frosted Glass Aesthetic) */
 	.project-hero-workspace {
-		background: linear-gradient(125deg, #f0f7ff 0%, #dcecff 58%, #cae2ff 100%);
-		border-radius: 20px;
+		background: rgba(255, 255, 255, 0.65);
+		backdrop-filter: blur(20px);
+		border-radius: 28px;
 		padding: 28px 32px 20px;
 		display: flex;
 		flex-direction: column;
 		gap: 22px;
 		position: relative;
-		border: 1px solid #d5e6fc;
-		box-shadow: 0 4px 18px rgba(29, 114, 254, 0.06);
+		border: 1.5px solid rgba(255, 255, 255, 0.88);
+		box-shadow: 0 10px 30px rgba(35, 55, 45, 0.05);
 	}
 
 	.hero-top-bar {
@@ -1312,20 +1370,20 @@
 	}
 
 	.join-project-primary-btn {
-		padding: 9px 22px;
-		border-radius: 10px;
-		background: #1d72fe;
+		padding: 10px 24px;
+		border-radius: 9999px;
+		background: linear-gradient(135deg, #38675c 0%, #467a6f 42%, #d89b72 100%);
 		color: #ffffff;
 		border: none;
 		font-size: 0.875rem;
 		font-weight: 700;
 		cursor: pointer;
-		box-shadow: 0 4px 14px rgba(29, 114, 254, 0.28);
-		transition: background 0.15s ease, transform 0.15s ease;
+		box-shadow: 0 6px 18px rgba(56, 103, 92, 0.28);
+		transition: all 0.18s ease;
 	}
 	.join-project-primary-btn:hover {
-		background: #155bd5;
-		transform: translateY(-1px);
+		transform: translateY(-2px);
+		box-shadow: 0 10px 24px rgba(56, 103, 92, 0.36);
 	}
 
 	.status-recruiting { background: #dcfce7; color: #166534; }
@@ -1883,6 +1941,9 @@
 
 	.member-role-row {
 		display: flex;
+		align-items: center;
+		gap: 0.375rem;
+		flex-wrap: wrap;
 		margin-top: 2px;
 	}
 
@@ -1899,6 +1960,46 @@
 		background: #eef2ff;
 		color: #4338ca;
 	}
+
+
+	.member-action-btn {
+		background: none;
+		border: none;
+		padding: 3px;
+		border-radius: 5px;
+		cursor: pointer;
+		color: var(--color-text-tertiary, #9ca3af);
+		transition: color 0.15s, background 0.15s;
+		line-height: 1;
+	}
+	.member-action-btn:hover { color: var(--color-text-primary); background: #f3f4f6; }
+	.member-action-btn.danger:hover { color: #ef4444; background: #fee2e2; }
+	.member-action-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+	.role-edit-input {
+		font-size: 0.75rem;
+		padding: 2px 6px;
+		border: 1.5px solid var(--color-primary, #38675c);
+		border-radius: 6px;
+		outline: none;
+		color: var(--color-text-primary);
+		background: white;
+		width: 110px;
+	}
+	.role-save-btn, .role-cancel-btn {
+		font-size: 0.75rem;
+		font-weight: 700;
+		border: none;
+		border-radius: 5px;
+		padding: 2px 7px;
+		cursor: pointer;
+		transition: background 0.15s;
+	}
+	.role-save-btn { background: var(--color-primary, #38675c); color: white; }
+	.role-save-btn:hover { opacity: 0.85; }
+	.role-cancel-btn { background: #f3f4f6; color: var(--color-text-secondary); }
+	.role-cancel-btn:hover { background: #e5e7eb; }
+
 
 	.description-card, .skills-card, .status-meta-card {
 		padding: 24px;
@@ -2501,5 +2602,13 @@
 		.form-grid { grid-template-columns: 1fr; }
 		.position-row { flex-direction: column; align-items: stretch; }
 		.position-actions { align-items: flex-start; }
+	}
+
+	/* Royal Architectural Project Detail Framing */
+	.card {
+		border: 1px solid var(--castle-gold-border, rgba(201, 154, 69, 0.26));
+		box-shadow:
+			0 10px 28px rgba(15, 23, 42, 0.05),
+			inset 0 1px 0 rgba(255, 255, 255, 0.85);
 	}
 </style>
