@@ -92,37 +92,37 @@
 
 	.btn-full { width: 100%; }
 
-	/* Variants — Royal Castle Theme */
+	/* Variants — Royal Castle Palette (#C6A15B, #26354D, #FAF8F3, #99A7BD) */
 	.btn-primary {
-		background: linear-gradient(135deg, #d4a145 0%, #f3d085 50%, #c68d2e 100%);
-		color: #131829;
+		background: linear-gradient(135deg, #c6a15b 0%, #dfc07c 50%, #b08b45 100%);
+		color: #141d2b;
 		font-weight: 600;
-		border: 1px solid rgba(255, 232, 179, 0.45);
-		box-shadow: 0 4px 14px rgba(212, 161, 69, 0.28);
+		border: 1px solid rgba(250, 248, 243, 0.35);
+		box-shadow: 0 4px 14px rgba(198, 161, 91, 0.28);
 	}
 	.btn-primary:hover:not(:disabled) {
-		box-shadow: 0 6px 20px rgba(212, 161, 69, 0.45);
+		box-shadow: 0 6px 20px rgba(198, 161, 91, 0.45);
 		filter: brightness(1.04);
 	}
 
 	.btn-secondary {
-		background: rgba(15, 23, 42, 0.85);
-		color: #f3d085;
-		border: 1px solid rgba(232, 195, 118, 0.35);
+		background: #26354d;
+		color: #faf8f3;
+		border: 1px solid rgba(198, 161, 91, 0.38);
 	}
 	.btn-secondary:hover:not(:disabled) {
-		background: rgba(23, 34, 62, 0.95);
-		border-color: rgba(232, 195, 118, 0.65);
+		background: #2f415e;
+		border-color: #c6a15b;
 	}
 
 	.btn-outline {
 		background: transparent;
-		color: #f3d085;
-		border: 1.5px solid rgba(232, 195, 118, 0.45);
+		color: #c6a15b;
+		border: 1.5px solid rgba(198, 161, 91, 0.5);
 	}
 	.btn-outline:hover:not(:disabled) {
-		background: rgba(232, 195, 118, 0.12);
-		border-color: #f3d085;
+		background: rgba(198, 161, 91, 0.12);
+		border-color: #c6a15b;
 		background: var(--color-neutral-50);
 	}
 

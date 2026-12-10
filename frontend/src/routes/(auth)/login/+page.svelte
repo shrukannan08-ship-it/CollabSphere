@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { authStore } from '$lib/stores/auth';
 	import { ApiClientError } from '$lib/api/client';
+	import { onMount } from 'svelte';
 
 	let email = $state('');
 	let password = $state('');
@@ -9,7 +10,10 @@
 	let showPassword = $state(false);
 	let loading = $state(false);
 	let error = $state<string | null>(null);
-	let videoEl: HTMLVideoElement | undefined = $state();
+
+	let pointerX = $state(0);
+	let pointerY = $state(0);
+	let starCanvas: HTMLCanvasElement | undefined = $state();
 
 	function validate(): boolean {
 		error = null;
@@ -50,65 +54,119 @@
 		}
 	}
 
-	function replayAnimation() {
-		if (videoEl) {
-			videoEl.currentTime = 1.25;
-			videoEl.play().catch(() => {});
-		}
+	function handlePointerMove(e: PointerEvent) {
+		pointerX = (e.clientX / window.innerWidth - 0.5) * 2;
+		pointerY = (e.clientY / window.innerHeight - 0.5) * 2;
 	}
 
-	function handleVideoTimeUpdate() {
-		if (videoEl && videoEl.currentTime < 1.25) {
-			videoEl.currentTime = 1.25;
+	// Lightweight transparent star & atmospheric particle layer
+	onMount(() => {
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+		const canvas = starCanvas;
+		if (!canvas) return;
+		const ctx = canvas.getContext('2d');
+		if (!ctx) return;
+
+		let rafId = 0;
+		let width = 0;
+		let height = 0;
+
+		function resize() {
+			if (!canvas) return;
+			const rect = canvas.getBoundingClientRect();
+			const dpr = Math.min(window.devicePixelRatio || 1, 2);
+			width = rect.width;
+			height = rect.height;
+			canvas.width = width * dpr;
+			canvas.height = height * dpr;
+			ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
 		}
-	}
+		resize();
+		window.addEventListener('resize', resize);
+
+		// Subtle twinkling stars in the upper night sky
+		const stars = Array.from({ length: 42 }, () => ({
+			x: Math.random(),
+			y: Math.random() * 0.42,
+			r: 0.7 + Math.random() * 1.4,
+			speed: 0.0012 + Math.random() * 0.0018,
+			phase: Math.random() * Math.PI * 2
+		}));
+
+		// Occasional gentle golden atmospheric particles near lamps & stairs
+		const motes = Array.from({ length: 24 }, () => ({
+			x: 0.1 + Math.random() * 0.8,
+			y: 0.35 + Math.random() * 0.55,
+			r: 0.9 + Math.random() * 1.6,
+			vy: -0.00012 - Math.random() * 0.00018,
+			vx: (Math.random() - 0.5) * 0.00008,
+			phase: Math.random() * Math.PI * 2
+		}));
+
+		function draw(now: number) {
+			ctx!.clearRect(0, 0, width, height);
+
+			for (const s of stars) {
+				const alpha = 0.2 + 0.65 * (0.5 + 0.5 * Math.sin(now * s.speed + s.phase));
+				ctx!.fillStyle = `rgba(235, 245, 255, ${alpha})`;
+				ctx!.beginPath();
+				ctx!.arc(s.x * width, s.y * height, s.r, 0, Math.PI * 2);
+				ctx!.fill();
+			}
+
+			for (const m of motes) {
+				m.y += m.vy;
+				m.x += m.vx;
+				if (m.y < 0.3) m.y = 0.9;
+				const alpha = 0.18 + 0.42 * (0.5 + 0.5 * Math.sin(now * 0.0015 + m.phase));
+				ctx!.fillStyle = `rgba(248, 214, 138, ${alpha})`;
+				ctx!.beginPath();
+				ctx!.arc(m.x * width, m.y * height, m.r, 0, Math.PI * 2);
+				ctx!.fill();
+			}
+
+			rafId = requestAnimationFrame(draw);
+		}
+
+		rafId = requestAnimationFrame(draw);
+
+		return () => {
+			cancelAnimationFrame(rafId);
+			window.removeEventListener('resize', resize);
+		};
+	});
 </script>
 
 <svelte:head>
 	<title>Sign In — CollabSphere</title>
 </svelte:head>
 
-<div class="split-castle-shell">
-	<!-- Left 60% Panel: Castle Video -->
-	<section class="castle-panel" aria-label="Castle entrance animation">
-		<video
-			bind:this={videoEl}
-			class="castle-video"
-			src="/castle/castle-entrance.mp4#t=1.25"
-			autoplay
-			muted
-			loop
-			playsinline
-			preload="auto"
-			ontimeupdate={handleVideoTimeUpdate}
-		></video>
+<div class="fullscreen-castle-stage" onpointermove={handlePointerMove}>
+	<!-- Full-Screen Castle Background -->
+	<div
+		class="castle-bg-layer"
+		style="transform: translate3d({pointerX * 6}px, {pointerY * 4}px, 0);"
+		aria-hidden="true"
+	>
+		<img src="/castle/royal-castle-hero.jpg" alt="" class="castle-hero-img" />
+	</div>
 
-		<button type="button" class="replay-btn" onclick={replayAnimation} title="Replay castle entrance">
-			<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-				<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-				<path d="M3 3v5h5" />
-			</svg>
-			<span>Replay Entrance</span>
-		</button>
+	<!-- Transparent Animated Star & Particle Layer -->
+	<canvas bind:this={starCanvas} class="star-particle-layer" aria-hidden="true"></canvas>
 
-		<div class="castle-scrim" aria-hidden="true"></div>
+	<div class="castle-vignette" aria-hidden="true"></div>
 
-		<div class="castle-editorial">
-			<h2>Where Ideas Become Reality.</h2>
-			<p>Discover projects. Connect with talented student builders. Create something extraordinary together.</p>
-			<div class="castle-highlights">
-				<span>Discover Projects</span>
-				<span class="dot">•</span>
-				<span>Build Together</span>
-				<span class="dot">•</span>
-				<span>Showcase Your Work</span>
-			</div>
-		</div>
-	</section>
+	<!-- Editorial Wording (bottom-left, unobstructed castle) -->
+	<div class="castle-hero-copy">
+		<h2>Great Ideas Begin Together.</h2>
+		<p>Find your people, bring your ideas to life, and build something extraordinary.</p>
+		<span class="hero-tagline">Discover. Collaborate. Create.</span>
+	</div>
 
-	<!-- Right 40% Panel: Full-Height Sign-In Form -->
-	<main class="form-panel">
-		<div class="form-inner">
+	<!-- Frosted Glass Sign-In Panel (positioned right on desktop so central castle is unobstructed) -->
+	<main class="auth-glass-dock">
+		<div class="auth-glass-card">
 			<div class="card-crest">
 				<svg width="28" height="28" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
 					<circle cx="22" cy="22" r="21" stroke="rgba(232,195,118,0.55)" stroke-width="1.5" />
@@ -189,122 +247,107 @@
 </div>
 
 <style>
-	.split-castle-shell {
-		display: grid;
-		grid-template-columns: 60% 40%;
+	.fullscreen-castle-stage {
+		position: relative;
 		width: 100%;
 		min-height: 100dvh;
 		height: 100dvh;
-		background: #070b18;
-		font-family: 'Inter', system-ui, -apple-system, sans-serif;
 		overflow: hidden;
+		background: #070b18;
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		padding: 24px 5vw;
+		box-sizing: border-box;
+		font-family: 'Inter', system-ui, -apple-system, sans-serif;
 	}
 
-	.castle-panel {
-		position: relative;
+	.castle-bg-layer {
+		position: absolute;
+		inset: -1.5%;
+		width: 103%;
+		height: 103%;
+		will-change: transform;
+		transition: transform 0.2s ease-out;
+		z-index: 1;
+	}
+
+	.castle-hero-img {
 		width: 100%;
 		height: 100%;
-		background: #070b18;
-		overflow: hidden;
-	}
-
-	.castle-video {
-		position: relative;
-		top: -12%;
-		width: 100%;
-		height: 138%;
 		object-fit: cover;
-		object-position: center 42%;
+		object-position: center center;
 		display: block;
 	}
 
-	.castle-scrim {
+	.star-particle-layer {
 		position: absolute;
 		inset: 0;
-		background: linear-gradient(180deg, rgba(7, 11, 24, 0.08) 0%, rgba(7, 11, 24, 0.28) 55%, rgba(7, 11, 24, 0.88) 100%);
+		width: 100%;
+		height: 100%;
+		pointer-events: none;
+		z-index: 2;
+	}
+
+	.castle-vignette {
+		position: absolute;
+		inset: 0;
+		z-index: 3;
+		background: radial-gradient(circle at 42% 50%, transparent 45%, rgba(5, 8, 20, 0.62) 100%);
 		pointer-events: none;
 	}
 
-	.castle-editorial {
-		position: absolute;
-		left: 36px;
-		right: 36px;
-		bottom: 32px;
-		z-index: 5;
-		max-width: 560px;
-		color: #f8fafc;
+	.auth-glass-dock {
+		position: relative;
+		z-index: 10;
+		width: 100%;
+		max-width: 390px;
 	}
 
-	.castle-editorial h2 {
+	.castle-hero-copy {
+		position: absolute;
+		left: 5vw;
+		bottom: 44px;
+		z-index: 8;
+		max-width: 460px;
+		color: #faf8f3;
+		pointer-events: none;
+	}
+
+	.castle-hero-copy h2 {
 		margin: 0 0 10px;
-		font-size: clamp(1.6rem, 2.5vw, 2.25rem);
+		font-size: clamp(1.75rem, 2.8vw, 2.5rem);
 		font-weight: 700;
 		letter-spacing: -0.02em;
-		color: #ffffff;
-		text-shadow: 0 2px 16px rgba(0, 0, 0, 0.55);
+		color: #faf8f3;
+		text-shadow: 0 2px 18px rgba(20, 29, 43, 0.75);
 	}
 
-	.castle-editorial p {
-		margin: 0 0 16px;
-		font-size: 14.5px;
+	.castle-hero-copy p {
+		margin: 0 0 12px;
+		font-size: 15px;
 		line-height: 1.55;
-		color: rgba(226, 232, 240, 0.9);
+		color: #99a7bd;
+		text-shadow: 0 1px 10px rgba(20, 29, 43, 0.7);
 	}
 
-	.castle-highlights {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 10px;
-		font-size: 12.5px;
+	.hero-tagline {
+		font-size: 13px;
 		font-weight: 600;
-		letter-spacing: 0.03em;
-		color: #f3d085;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: #c6a15b;
 	}
 
-	.castle-highlights .dot {
-		opacity: 0.55;
-	}
-
-	.replay-btn {
-		position: absolute;
-		top: 20px;
-		left: 20px;
-		z-index: 10;
-		display: inline-flex;
-		align-items: center;
-		gap: 6px;
-		padding: 8px 14px;
-		border-radius: 999px;
-		border: 1px solid rgba(232, 195, 118, 0.35);
-		background: rgba(10, 15, 32, 0.65);
-		backdrop-filter: blur(12px);
-		color: #f4d896;
-		font-size: 12px;
-		font-weight: 500;
-		cursor: pointer;
-	}
-
-	.replay-btn:hover {
-		background: rgba(18, 26, 52, 0.85);
-		border-color: rgba(232, 195, 118, 0.65);
-	}
-
-	.form-panel {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		height: 100%;
-		padding: 40px 36px;
-		background: linear-gradient(160deg, #0b1124 0%, #090d1a 100%);
+	.auth-glass-card {
+		background: rgba(11, 17, 36, 0.72);
+		backdrop-filter: blur(18px);
+		-webkit-backdrop-filter: blur(18px);
+		border: 1px solid rgba(232, 195, 118, 0.36);
+		border-radius: 20px;
+		padding: 28px 26px;
+		box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 232, 179, 0.18);
 		color: #f8fafc;
-		box-sizing: border-box;
-		overflow-y: auto;
-	}
-
-	.form-inner {
-		width: 100%;
-		max-width: 380px;
 	}
 
 	.card-crest {
@@ -461,19 +504,16 @@
 		to { transform: rotate(360deg); }
 	}
 
-	@media (max-width: 900px) {
-		.split-castle-shell {
-			grid-template-columns: 1fr;
-			height: auto;
-			min-height: 100dvh;
-			overflow-y: auto;
+	@media (max-width: 768px) {
+		.fullscreen-castle-stage {
+			justify-content: center;
+			padding: 16px;
 		}
-		.castle-panel {
-			height: 46vh;
+		.castle-hero-copy {
+			display: none;
 		}
-		.form-panel {
-			height: auto;
-			padding: 32px 20px;
+		.auth-glass-card {
+			padding: 22px 18px;
 		}
 	}
 </style>

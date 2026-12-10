@@ -9,17 +9,17 @@
    CSS Custom Properties — Design Tokens
    -------------------------------------------------------------------------- */
 :root {
-  /* Brand colors — NovaFlow Sage Green & Warm Peach (Screenshot 2) */
-  --color-primary-50: #eff5f2;
-  --color-primary-100: #dbebe3;
-  --color-primary-200: #bad9cb;
-  --color-primary-300: #92bfad;
-  --color-primary-400: #5d9f8a;
-  --color-primary-500: #38675c;
-  --color-primary-600: #2d554c;
-  --color-primary-700: #24443c;
-  --color-primary-800: #1b352e;
-  --color-primary-900: #132722;
+  /* Brand colors — Royal Castle Palette (#C6A15B, #26354D, #FAF8F3, #99A7BD) */
+  --color-primary-50: #faf8f3;
+  --color-primary-100: #f3ede0;
+  --color-primary-200: #e5d5b5;
+  --color-primary-300: #d5bc89;
+  --color-primary-400: #d1af6e;
+  --color-primary-500: #c6a15b;
+  --color-primary-600: #b08b45;
+  --color-primary-700: #8e6e33;
+  --color-primary-800: #6b5225;
+  --color-primary-900: #4a3819;
 
   /* Peach & Terracotta Warm Accents */
   --color-peach-50: #fef7f2;
@@ -371,12 +371,15 @@ button {
    Castle Interior Theme — Royal Architectural Tokens & Subtle Accents
    ========================================================================== */
 :root {
-  --castle-gold: #c99a45;
-  --castle-gold-light: #f3d085;
-  --castle-gold-border: rgba(201, 154, 69, 0.28);
-  --castle-gold-glow: rgba(243, 208, 133, 0.16);
-  --castle-stone-bg: rgba(255, 253, 249, 0.86);
-  --castle-midnight: #0f172a;
+  --castle-gold: #c6a15b;
+  --castle-gold-light: #e5d5b5;
+  --castle-gold-border: rgba(198, 161, 91, 0.34);
+  --castle-gold-glow: rgba(198, 161, 91, 0.18);
+  --castle-navy: #26354d;
+  --castle-ivory: #faf8f3;
+  --castle-slate: #99a7bd;
+  --castle-stone-bg: rgba(38, 53, 77, 0.86);
+  --castle-midnight: #141d2b;
 }
 
 /* Royal architectural card frame (subtle gold trim + soft stone elevation) */

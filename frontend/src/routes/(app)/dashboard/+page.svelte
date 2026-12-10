@@ -179,25 +179,39 @@
 		</div>
 	</section>
 
-	<!-- Horizontal Category Capsule Bar matching Screenshot 2 -->
+	<!-- Horizontal Category Capsule Bar -->
 	<section class="category-capsule-strip" aria-label="Quick Category Access">
 		<a href="/teams" class="capsule-item">
-			<span class="capsule-icon">🎓</span>
+			<svg class="capsule-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C6A15B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+				<circle cx="9" cy="7" r="4" />
+				<path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+				<path d="M16 3.13a4 4 0 0 1 0 7.75" />
+			</svg>
 			<span class="capsule-title">Student Communities</span>
 		</a>
 
 		<a href="/projects" class="capsule-item">
-			<span class="capsule-icon">📁</span>
+			<svg class="capsule-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C6A15B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<path d="M3 21h18" />
+				<path d="M5 21V7l7-4 7 4v14" />
+				<path d="M9 21v-6h6v6" />
+			</svg>
 			<span class="capsule-title">Collaborative Projects</span>
 		</a>
 
 		<a href="/positions" class="capsule-item">
-			<span class="capsule-icon">📚</span>
+			<svg class="capsule-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C6A15B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+				<path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+			</svg>
 			<span class="capsule-title">Study Resources</span>
 		</a>
 
 		<a href="/dashboard" class="capsule-item">
-			<span class="capsule-icon">⚡</span>
+			<svg class="capsule-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C6A15B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+			</svg>
 			<span class="capsule-title">Real-time Updates</span>
 		</a>
 	</section>
@@ -1116,14 +1130,15 @@
 		color: #f8fafc;
 	}
 
+	.castle-grand-hall :global(.capsule-item),
+	.castle-grand-hall :global(.frosted-feature-card),
 	.castle-grand-hall :global(.category-capsule-card),
 	.castle-grand-hall :global(.bento-card),
-	.castle-grand-hall :global(.project-card),
-	.castle-grand-hall :global(.platform-metrics-footer) {
-		background: rgba(13, 20, 40, 0.78);
-		border: 1px solid rgba(232, 195, 118, 0.26);
-		color: #f1f5f9;
-		box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 232, 179, 0.1);
+	.castle-grand-hall :global(.project-card) {
+		background: rgba(20, 29, 43, 0.85);
+		border: 1px solid rgba(198, 161, 91, 0.3);
+		color: #faf8f3;
+		box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(250, 248, 243, 0.08);
 	}
 
 	.castle-grand-hall :global(h2),
