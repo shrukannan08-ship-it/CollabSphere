@@ -149,14 +149,12 @@
 		<nav class="nav-capsule-bar" aria-label="Main Navigation">
 			<!-- Left: Logo & Wordmark -->
 			<a href="/dashboard" class="brand-link">
-				<div class="brand-emblem-circle">
-					<!-- Leaf / Sprout Icon -->
-					<svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-						<path d="M12 22V12" stroke="#2D5A4C" stroke-width="2.5" stroke-linecap="round" />
-						<path d="M12 12C7 12 3 8 3 3C8 3 12 7 12 12Z" fill="#3D7B68" opacity="0.88" />
-						<path d="M12 12C17 12 21 8 21 3C16 3 12 7 12 12Z" fill="#2D5A4C" />
-					</svg>
-				</div>
+				<svg width="28" height="28" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+					<circle cx="22" cy="22" r="21" stroke="rgba(198,161,91,0.55)" stroke-width="1.5" />
+					<circle cx="22" cy="22" r="4.5" fill="#C6A15B" />
+					<path d="M14 22C14 17.58 17.58 14 22 14C26.42 14 30 17.58 30 22" stroke="#C6A15B" stroke-width="2" stroke-linecap="round"/>
+					<path d="M17 29C17 29 18.5 32 22 32C25.5 32 27 29 27 29" stroke="#C6A15B" stroke-width="2" stroke-linecap="round"/>
+				</svg>
 				<span class="brand-name">CollabSphere</span>
 			</a>
 

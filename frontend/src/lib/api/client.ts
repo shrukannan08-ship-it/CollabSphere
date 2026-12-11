@@ -6,7 +6,9 @@
 import { browser } from '$app/environment';
 import { goto } from '$app/navigation';
 
-const rawApiBase = import.meta.env.PUBLIC_API_BASE_URL ?? 'http://localhost:8081/api/v1';
+const rawApiBase =
+	import.meta.env.PUBLIC_API_BASE_URL ??
+	(import.meta.env.DEV ? 'http://localhost:8081/api/v1' : '/api/v1');
 const API_BASE = rawApiBase.replace(/\/+$/, '');
 
 // ---------------------------------------------------------------------------
@@ -891,7 +893,7 @@ export const resourcesApi = {
     if (name) formData.append('name', name);
     if (description) formData.append('description', description);
 
-    const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:8080/api/v1';
+    const BASE = API_BASE;
     const token = localStorage.getItem('access_token');
     const res = await fetch(`${BASE}/resources/upload`, {
       method: 'POST',

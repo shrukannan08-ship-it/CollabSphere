@@ -29,7 +29,10 @@
 	let linkUrl = $state('');
 	let linkDesc = $state('');
 
-	const BASE_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:8080/api/v1').replace('/api/v1', '');
+	const BASE_URL = (
+		import.meta.env.PUBLIC_API_BASE_URL ??
+		(import.meta.env.DEV ? 'http://localhost:8081/api/v1' : '/api/v1')
+	).replace(/\/api\/v1\/?$/, '');
 
 	function getFileIcon(mimeType: string | null): string {
 		if (!mimeType) return '📎';

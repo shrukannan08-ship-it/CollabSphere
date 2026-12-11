@@ -85,12 +85,13 @@
 		min-height: 100vh;
 	}
 
-	/* Left — branding (Midnight Castle Theme) */
+	/* Left — branding (Royal Castle Palette) */
 	.auth-branding {
 		background:
-			linear-gradient(135deg, rgba(11, 17, 36, 0.88) 0%, rgba(19, 28, 56, 0.82) 100%),
-			url('/castle/sky-stars.jpg') center/cover no-repeat;
-		border-right: 1px solid rgba(232, 195, 118, 0.25);
+			linear-gradient(135deg, rgba(38, 53, 77, 0.9) 0%, rgba(20, 29, 43, 0.92) 100%),
+			url('/castle/royal-castle-hero.jpg') center/cover no-repeat;
+		border-right: 1px solid rgba(198, 161, 91, 0.32);
+		color: #faf8f3;
 		position: relative;
 		overflow: hidden;
 		display: flex;
