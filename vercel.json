@@ -8,8 +8,7 @@
     "backend": {
       "framework": "express",
       "root": "backend",
-      "entrypoint": "src/index.ts",
-      "buildCommand": "npm run build"
+      "entrypoint": "src/index.ts"
     }
   },
   "rewrites": [
