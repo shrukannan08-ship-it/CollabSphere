@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { resourcesApi, type ResourceDetail } from '$lib/api/client';
+	import { resourcesApi, apiOrigin, type ResourceDetail } from '$lib/api/client';
 	import { currentUser, ui } from '$lib/stores/auth';
 
 	interface Props {
@@ -29,7 +29,7 @@
 	let linkUrl = $state('');
 	let linkDesc = $state('');
 
-	const BASE_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:8080/api/v1').replace('/api/v1', '');
+	const BASE_URL = apiOrigin();
 
 	function getFileIcon(mimeType: string | null): string {
 		if (!mimeType) return '📎';

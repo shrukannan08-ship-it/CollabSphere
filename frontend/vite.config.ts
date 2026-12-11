@@ -5,6 +5,8 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import path from 'path';
 
 export default defineConfig({
+	// Expose PUBLIC_* variables to import.meta.env, as the API client reads PUBLIC_API_BASE_URL.
+	envPrefix: ['VITE_', 'PUBLIC_'],
 	resolve: {
 		alias: {
 			'$lib': path.resolve(import.meta.dirname, 'src/lib')

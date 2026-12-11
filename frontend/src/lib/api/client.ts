@@ -6,8 +6,14 @@
 import { browser } from '$app/environment';
 import { goto } from '$app/navigation';
 
-const rawApiBase = import.meta.env.PUBLIC_API_BASE_URL ?? 'http://localhost:8081/api/v1';
-const API_BASE = rawApiBase.replace(/\/+$/, '');
+// Production defaults to same-origin /api/v1 (routed to the backend service).
+// PUBLIC_API_BASE_URL, set at build time, overrides it for a separate API origin.
+const DEFAULT_API_BASE = import.meta.env.DEV ? 'http://localhost:8080/api/v1' : '/api/v1';
+const API_BASE = (import.meta.env.PUBLIC_API_BASE_URL || DEFAULT_API_BASE).replace(/\/+$/, '');
+
+export function apiOrigin(): string {
+  return API_BASE.replace(/\/api\/v1$/, '');
+}
 
 // ---------------------------------------------------------------------------
 // Types
@@ -127,14 +133,47 @@ async function attemptTokenRefresh(): Promise<string | null> {
   }
 }
 
+function describeHttpStatus(status: number): string {
+  if (status === 0) return 'Could not reach the CollabSphere server. Check your connection and try again.';
+  if (status === 404) return 'This request did not reach the CollabSphere API. Please try again later.';
+  if (status === 429) return 'Too many requests. Please wait a moment and try again.';
+  if (status >= 500) return 'The server is temporarily unavailable. Please try again shortly.';
+  return `Unexpected response from the server (HTTP ${status}).`;
+}
+
+async function sendRequest(url: string, init: RequestInit): Promise<Response> {
+  try {
+    return await fetch(url, init);
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') throw err;
+    throw new ApiClientError(0, 'NETWORK_ERROR', describeHttpStatus(0));
+  }
+}
+
+async function toApiClientError(response: Response): Promise<ApiClientError> {
+  let body: Partial<ApiError> | null = null;
+  try {
+    body = (await response.json()) as Partial<ApiError>;
+  } catch {
+    body = null;
+  }
+  return new ApiClientError(
+    response.status,
+    typeof body?.code === 'string' ? body.code : 'UNEXPECTED_RESPONSE',
+    typeof body?.error === 'string' && body.error ? body.error : describeHttpStatus(response.status),
+    Array.isArray(body?.details) ? body.details : undefined
+  );
+}
+
 export async function apiRequest<T>(
   endpoint: string,
   options: RequestInit & { skipAuth?: boolean } = {}
 ): Promise<T> {
   const { skipAuth = false, ...fetchOptions } = options;
 
+  const isFormData = fetchOptions.body instanceof FormData;
   const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
+    ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
     ...(fetchOptions.headers as Record<string, string> ?? {}),
   };
 
@@ -144,14 +183,14 @@ export async function apiRequest<T>(
 
   const url = endpoint.startsWith('http') ? endpoint : `${API_BASE}${endpoint}`;
 
-  let response = await fetch(url, { ...fetchOptions, headers });
+  let response = await sendRequest(url, { ...fetchOptions, headers });
 
   // 401 — try token refresh
   if (response.status === 401 && !skipAuth) {
     const newToken = await attemptTokenRefresh();
     if (newToken) {
       headers['Authorization'] = `Bearer ${newToken}`;
-      response = await fetch(url, { ...fetchOptions, headers });
+      response = await sendRequest(url, { ...fetchOptions, headers });
     } else {
       // Refresh failed — redirect to login
       clearTokens();
@@ -161,18 +200,7 @@ export async function apiRequest<T>(
   }
 
   if (!response.ok) {
-    let errorData: ApiError;
-    try {
-      errorData = (await response.json()) as ApiError;
-    } catch {
-      errorData = { error: 'Request failed', code: 'NETWORK_ERROR' };
-    }
-    throw new ApiClientError(
-      response.status,
-      errorData.code,
-      errorData.error,
-      errorData.details
-    );
+    throw await toApiClientError(response);
   }
 
   return response.json() as Promise<T>;
@@ -891,19 +919,11 @@ export const resourcesApi = {
     if (name) formData.append('name', name);
     if (description) formData.append('description', description);
 
-    const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:8080/api/v1';
-    const token = localStorage.getItem('access_token');
-    const res = await fetch(`${BASE}/resources/upload`, {
+    const json = await apiRequest<ApiResponse<ResourceDetail>>('/resources/upload', {
       method: 'POST',
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
       body: formData,
     });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({ error: 'Upload failed' }));
-      throw new ApiClientError(err.error || 'Upload failed', res.status, err.code);
-    }
-    const json = await res.json();
-    return json.data as ResourceDetail;
+    return json.data;
   },
 
   addLink: (projectId: string, name: string, url: string, description?: string) =>
