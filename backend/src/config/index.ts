@@ -46,7 +46,10 @@ const config = {
 
   server: {
     port: optionalInt('API_PORT', 8080),
-    corsAllowedOrigins: optionalEnv('CORS_ALLOWED_ORIGINS', 'http://localhost:5173').split(',').map(s => s.trim()),
+    corsAllowedOrigins: [
+      ...optionalEnv('CORS_ALLOWED_ORIGINS', 'http://localhost:5173').split(',').map(s => s.trim()),
+      ...(process.env.VERCEL_URL ? [`https://${process.env.VERCEL_URL}`] : []),
+    ].filter(Boolean),
     frontendUrl: optionalEnv('FRONTEND_URL', 'http://localhost:5173'),
   },
 

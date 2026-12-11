@@ -4,10 +4,6 @@ import config from '../config';
 let pool: Pool | null = null;
 
 function buildConnectionString(): string {
-  if (config.db.user && config.db.password) {
-    const ssl = config.db.sslMode !== 'disable' ? '?sslmode=' + config.db.sslMode : '';
-    return `postgres://${config.db.user}:${encodeURIComponent(config.db.password)}@${config.db.host}:${config.db.port}/${config.db.name}${ssl}`;
-  }
   if (config.db.url) return config.db.url;
   const ssl = config.db.sslMode !== 'disable' ? '?sslmode=' + config.db.sslMode : '';
   return `postgres://${config.db.user}:${encodeURIComponent(config.db.password)}@${config.db.host}:${config.db.port}/${config.db.name}${ssl}`;
@@ -16,12 +12,15 @@ function buildConnectionString(): string {
 export function getPool(): Pool {
   if (!pool) {
     const connectionString = buildConnectionString();
-    const useSsl = config.db.sslMode === 'require' || connectionString.includes('sslmode=require');
+    const useSsl =
+      config.db.sslMode === 'require' ||
+      connectionString.includes('sslmode=require') ||
+      (Boolean(config.db.url) && process.env.VERCEL === '1');
 
     pool = new Pool({
       connectionString,
       ssl: useSsl ? { rejectUnauthorized: false } : undefined,
-      max: config.isProduction ? 30 : 20,
+      max: process.env.VERCEL === '1' ? 5 : config.isProduction ? 30 : 20,
       idleTimeoutMillis: 30_000,
       connectionTimeoutMillis: 10_000,
     });
