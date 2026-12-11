@@ -1,0 +1,24 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "frontend": {
+      "framework": "sveltekit",
+      "root": "frontend"
+    },
+    "backend": {
+      "root": "backend",
+      "entrypoint": "dist/index.js",
+      "buildCommand": "npm run build"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "backend"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "frontend"
+    }
+  ]
+}

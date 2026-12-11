@@ -155,9 +155,12 @@ async function start(): Promise<void> {
   });
 }
 
-start().catch((err) => {
-  console.error('[startup] Fatal error:', err);
-  process.exit(1);
-});
+if (process.env.VERCEL !== '1' && require.main === module) {
+  start().catch((err) => {
+    console.error('[startup] Fatal error:', err);
+    process.exit(1);
+  });
+}
 
+export default app;
 export { app, server };
