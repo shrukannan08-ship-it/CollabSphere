@@ -8,7 +8,8 @@
     "backend": {
       "framework": "express",
       "root": "backend",
-      "entrypoint": "src/index.ts"
+      "entrypoint": "src/index.ts",
+      "installCommand": "npm ci --include=prod"
     }
   },
   "rewrites": [
