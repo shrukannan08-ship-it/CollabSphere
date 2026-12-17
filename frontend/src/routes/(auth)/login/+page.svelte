@@ -143,14 +143,19 @@
 </svelte:head>
 
 <div class="fullscreen-castle-stage" onpointermove={handlePointerMove}>
-	<!-- Full-Screen Castle Background -->
+	<!-- Full-Screen Castle Background with Cinematic Video-Style Motion -->
 	<div
 		class="castle-bg-layer"
-		style="transform: translate3d({pointerX * 6}px, {pointerY * 4}px, 0);"
+		style="--px: {pointerX * 6}px; --py: {pointerY * 4}px;"
 		aria-hidden="true"
 	>
 		<img src="/castle/royal-castle-hero.jpg" alt="" class="castle-hero-img" />
 	</div>
+
+	<!-- Slowly Moving Clouds & Atmospheric Mist Layers -->
+	<div class="castle-clouds-layer" aria-hidden="true"></div>
+	<div class="castle-fog-layer" aria-hidden="true"></div>
+	<div class="castle-light-pulse" aria-hidden="true"></div>
 
 	<!-- Transparent Animated Star & Particle Layer -->
 	<canvas bind:this={starCanvas} class="star-particle-layer" aria-hidden="true"></canvas>
@@ -264,12 +269,12 @@
 
 	.castle-bg-layer {
 		position: absolute;
-		inset: -1.5%;
-		width: 103%;
-		height: 103%;
+		inset: -2%;
+		width: 104%;
+		height: 104%;
 		will-change: transform;
-		transition: transform 0.2s ease-out;
 		z-index: 1;
+		animation: heroCameraDrift 28s ease-in-out infinite alternate;
 	}
 
 	.castle-hero-img {
@@ -278,6 +283,67 @@
 		object-fit: cover;
 		object-position: center center;
 		display: block;
+	}
+
+	.castle-clouds-layer {
+		position: absolute;
+		inset: -4%;
+		width: 108%;
+		height: 55%;
+		z-index: 2;
+		pointer-events: none;
+		background:
+			radial-gradient(ellipse 60% 45% at 25% 35%, rgba(180, 205, 240, 0.14), transparent 70%),
+			radial-gradient(ellipse 55% 40% at 75% 28%, rgba(153, 167, 189, 0.12), transparent 70%);
+		animation: cloudDriftSlow 34s ease-in-out infinite alternate;
+	}
+
+	.castle-fog-layer {
+		position: absolute;
+		left: -6%;
+		right: -6%;
+		bottom: -4%;
+		height: 45%;
+		z-index: 2;
+		pointer-events: none;
+		background:
+			radial-gradient(ellipse 70% 60% at 30% 85%, rgba(250, 248, 243, 0.08), transparent 70%),
+			radial-gradient(ellipse 65% 55% at 70% 90%, rgba(198, 161, 91, 0.09), transparent 70%);
+		animation: fogFloatSlow 22s ease-in-out infinite alternate;
+	}
+
+	.castle-light-pulse {
+		position: absolute;
+		inset: 0;
+		z-index: 2;
+		pointer-events: none;
+		background: radial-gradient(circle at 48% 52%, rgba(243, 208, 133, 0.12), transparent 52%);
+		mix-blend-mode: screen;
+		animation: warmGlowPulse 8s ease-in-out infinite alternate;
+	}
+
+	@keyframes heroCameraDrift {
+		0% {
+			transform: translate3d(calc(var(--px, 0px) - 0.6%), var(--py, 0px), 0) scale(1);
+		}
+		100% {
+			transform: translate3d(calc(var(--px, 0px) + 0.6%), calc(var(--py, 0px) - 0.4%), 0) scale(1.1);
+		}
+	}
+
+	@keyframes cloudDriftSlow {
+		0% { transform: translate3d(-2%, 0, 0); }
+		100% { transform: translate3d(2%, 1%, 0); }
+	}
+
+	@keyframes fogFloatSlow {
+		0% { transform: translate3d(1.5%, 0.5%, 0); opacity: 0.7; }
+		100% { transform: translate3d(-1.5%, -0.5%, 0); opacity: 1; }
+	}
+
+	@keyframes warmGlowPulse {
+		0% { opacity: 0.55; }
+		100% { opacity: 1; }
 	}
 
 	.star-particle-layer {
@@ -514,6 +580,15 @@
 		}
 		.auth-glass-card {
 			padding: 22px 18px;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.castle-bg-layer,
+		.castle-clouds-layer,
+		.castle-fog-layer,
+		.castle-light-pulse {
+			animation: none !important;
 		}
 	}
 </style>
